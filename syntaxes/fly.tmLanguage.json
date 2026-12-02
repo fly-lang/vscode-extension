@@ -12,7 +12,6 @@
     { "include": "#type-declarations" },
     { "include": "#generic-type-params" },
     { "include": "#keywords-control" },
-    { "include": "#ownership" },
     { "include": "#keywords-other" },
     { "include": "#modifiers" },
     { "include": "#builtin-types" },
@@ -84,23 +83,6 @@
         {
           "name": "invalid.illegal.escape.fly",
           "match": "\\\\."
-        }
-      ]
-    },
-
-    "ownership": {
-      "comment": "Contextual ownership qualifiers: new unique / new shared, and = weak h (not reserved words)",
-      "patterns": [
-        {
-          "match": "\\b(new)\\s+(unique|shared)\\b",
-          "captures": {
-            "1": { "name": "keyword.other.fly" },
-            "2": { "name": "storage.modifier.ownership.fly" }
-          }
-        },
-        {
-          "match": "(?<==)\\s*(weak)\\b",
-          "captures": { "1": { "name": "storage.modifier.ownership.fly" } }
         }
       ]
     },

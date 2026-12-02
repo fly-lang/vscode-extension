@@ -282,7 +282,6 @@ expr = assignment_expr
      | binary_expr
      | unary_expr
      | new_expr
-     | weak_expr
      | postfix_expr
      | primary ;
 
@@ -303,24 +302,14 @@ binary_op = "||" | "&&"
 unary_expr = ( "!" | "++" | "--" | "-" | "+" ) , expr ;
 
 (* new creates an object.
-   Without qualifier  — struct: a value on the stack; class: on the heap,
-                        released only by 'delete' (nothing happens at scope exit).
-   With qualifier     — class on the heap, released without 'delete':
-     new unique T()   one owner, released at the end of its scope; assignment
-                      and return move it (the source reads null)
-     new shared T()   reference-counted, released with its last holder
-   'weak h' observes a 'new shared' object without holding it and reads null
-   once the object is gone; 'new weak T()' is an error.
-   unique / shared / weak are not reserved words: they mean something only here.
+   struct: a value on the stack; class: on the heap, released only by 'delete'
+   (nothing happens at scope exit or on a failure, and 'delete' does not release
+   the object's fields: its free() or its caller does). 'new unique', 'new shared'
+   and 'weak h' were removed in 0.16 (fly-lang/fly#321) and are compile errors.
    Generic instantiation: new Wrapper<int>(42) *)
 new_expr = "new"
-         , [ ownership ]
          , type_ref
          , "(" , [ arg_list ] , ")" ;
-
-ownership = "unique" | "shared" ;
-
-weak_expr = "weak" , identifier ;
 
 postfix_expr = expr , "++"
              | expr , "--"

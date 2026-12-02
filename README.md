@@ -19,7 +19,7 @@ Full language support for the [Fly programming language](https://flylang.org) in
 - **Auto-closing** brackets and parentheses
 - **Smart folding** — AST-aware folding for function and class bodies, plus manual `// #region` / `// #endregion` markers
 - **Format Document** — runs the toolchain's own formatter, `fly fmt`, on the buffer (works with **Format On Save**); a file that does not parse is left as is
-- **Built-in snippets** — 50 snippets covering namespaces, functions, classes, interfaces, suites, test blocks, control flow, ownership (`new`, `newu`, `news`, `weak`, `del`), error handling, and common patterns (`field`, `cfield`, `ctor`, `arr`, `forin`, `getset`, `list`, `iface`, …)
+- **Built-in snippets** — 47 snippets covering namespaces, functions, classes, interfaces, suites, test blocks, control flow, objects (`new`, `del`), error handling, and common patterns (`field`, `cfield`, `ctor`, `arr`, `forin`, `getset`, `list`, `iface`, …)
 - **Onboarding walkthrough** — **Help → Get Started → "Get Started with Fly"** guides you through compiler setup, first program, build/run, and project management
 
 ### Testing
@@ -33,7 +33,7 @@ Fly's test system is intrinsic to the language — tests live inside production 
 - **Hover documentation** on `suite`, `test`, and `case` explains all valid contexts, including the distinction between switch-case and test-case.
 
 ### Language intelligence (via `fly-lsp`)
-- **Hover** — documentation for keywords, modifiers (`const`, `static`, `private`, `protected`), ownership qualifiers (`new unique`, `new shared`, `weak`), built-in types, and user-defined symbols (functions, classes, variables)
+- **Hover** — documentation for keywords, modifiers (`const`, `static`, `private`, `protected`), built-in types, and user-defined symbols (functions, classes, variables)
 - **Completions** — context-aware completions from the current scope and all compiled modules
 - **Go to Definition** (`F12`) — jump to the declaration of any symbol
 - **Go to Type Definition** — from a variable, jump to its type's class declaration

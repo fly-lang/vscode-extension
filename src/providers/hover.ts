@@ -29,25 +29,12 @@ const KEYWORD_DOCS: Record<string, HoverEntry> = {
     // Allocation
     new: {
         detail: '(keyword) new',
-        doc: 'Creates an object. Where it lives and who releases it depends on the type and on the qualifier:\n- **struct** → a value on the stack, gone at scope exit\n- **class**, plain `new C()` → heap; released only by `delete x` — nothing happens at scope exit, an object never deleted is leaked\n- `new unique C()` → one owner, released at the end of the owner\'s scope; assignment and `return` **move** it (the source reads `null`)\n- `new shared C()` → reference-counted, released with its last holder; `C w = weak h` observes it without holding\n\n```fly\nPoint p = new Point(1, 2)      // struct: stack\nNode  n = new Node()           // class: heap\ndelete n\nNode  u = new unique Node()    // released at scope exit\n```\n\nField initializers run at creation, before any constructor. A `new` whose initializer or constructor fails releases the half-built object (its `free()` does not run) and the failure goes on to the caller.',
+        doc: 'Creates an object. Where it lives depends on the type:\n- **struct** → a value on the stack, gone at scope exit\n- **class** → heap; released only by `delete x` — nothing happens at scope exit or on a failure, and an object never deleted is reported at the end of `main`\n\n```fly\nPoint p = new Point(1, 2)      // struct: stack\nNode  n = new Node()           // class: heap\ndelete n\n```\n\nField initializers run at creation, before any constructor. A `new` whose initializer or constructor fails releases the half-built object (its `free()` does not run) and the failure goes on to the caller.',
     },
     delete: {
         detail: '(keyword) delete',
-        doc: 'Releases a class object made with plain `new`: runs its `free()` method if it has one — the one of the object\'s **actual** class, also through a base-typed variable — frees the memory and sets the variable to `null` (deleting `null` does nothing). Using the object afterwards is a run-time error.\n\n```fly\nNode n = new Node()\ndelete n\n```',
+        doc: 'Releases a class object made with plain `new`: runs its `free()` method if it has one — the one of the object\'s **actual** class, also through a base-typed variable — frees the memory and sets the variable to `null` (deleting `null` does nothing). It does not release the object\'s fields: its `free()` deletes them, or the caller does before the `delete`. Using the object afterwards is a run-time error.\n\n```fly\nNode n = new Node()\ndelete n\n```',
     },
-    unique: {
-        detail: '(qualifier) new unique',
-        doc: 'Not a reserved word: it only means something after `new`.\n\n`new unique C()` gives the object **one owner**. It is released (its `free()` runs) at the end of the owner\'s scope; assigning or returning the owner **moves** the object and leaves the source `null`.\n\n```fly\nNode u = new unique Node()\nNode v = u          // moved: u is null now\n```',
-    },
-    shared: {
-        detail: '(qualifier) new shared',
-        doc: 'Not a reserved word: it only means something after `new`.\n\n`new shared C()` makes a **reference-counted** object: every variable or field it is copied into is a holder, and the object is released with its last holder.\n\n```fly\nNode h = new shared Node()\nNode w = weak h     // observes, does not hold\n```',
-    },
-    weak: {
-        detail: '(qualifier) weak',
-        doc: 'Not a reserved word: it only means something on the right of an assignment.\n\n`C w = weak h` observes a `new shared` object **without holding it**: `w` reads `null` once the last holder is gone. `new weak C()` is an error; copying a weak reference into a plain variable makes that variable a holder.',
-    },
-
     // Declarations and modifiers
     const: {
         detail: '(modifier) const',
@@ -127,9 +114,6 @@ const KEYWORD_DOCS: Record<string, HoverEntry> = {
     void:   { detail: '(type) void',   doc: 'Void return type: the function hands back no value. In a `void` function a bare `return` exits early.' },
 };
 
-/** Documented above, but reserved in ONE position only (see provideHover). */
-const CONTEXTUAL = new Set(['unique', 'shared', 'weak']);
-
 export class FlyHoverProvider implements vscode.HoverProvider {
     provideHover(
         document: vscode.TextDocument,
@@ -141,14 +125,6 @@ export class FlyHoverProvider implements vscode.HoverProvider {
         const word = document.getText(wordRange);
         const entry = KEYWORD_DOCS[word];
         if (!entry) return undefined;
-
-        // unique / shared / weak are ordinary names everywhere but in one
-        // position each; anywhere else the word is the user's own identifier.
-        if (CONTEXTUAL.has(word)) {
-            const before = document.lineAt(position.line).text.slice(0, wordRange.start.character);
-            const ok = word === 'weak' ? /=\s*$/.test(before) : /\bnew\s+$/.test(before);
-            if (!ok) return undefined;
-        }
 
         const md = new vscode.MarkdownString();
         md.appendCodeblock(entry.detail, 'fly');
