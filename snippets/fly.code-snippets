@@ -298,6 +298,16 @@
     "description": "Constructor — no return type; a base constructor runs only if called with super(...)"
   },
 
+  "Destructor": {
+    "prefix": "dtor",
+    "body": [
+      "-${1:Name}() {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Destructor — run by delete only; deletes what the class owns, then the base destructors run by themselves"
+  },
+
   "Const field": {
     "prefix": "cfield",
     "body": ["const ${1:int} ${2:name}"],
