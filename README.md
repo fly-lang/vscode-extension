@@ -19,7 +19,7 @@ Full language support for the [Fly programming language](https://flylang.org) in
 - **Auto-closing** brackets and parentheses
 - **Smart folding** — AST-aware folding for function and class bodies, plus manual `// #region` / `// #endregion` markers
 - **Format Document** — runs the toolchain's own formatter, `fly fmt`, on the buffer (works with **Format On Save**); a file that does not parse is left as is
-- **Built-in snippets** — 47 snippets covering namespaces, functions, classes, interfaces, suites, test blocks, control flow, objects (`new`, `del`), error handling, and common patterns (`field`, `cfield`, `ctor`, `arr`, `forin`, `getset`, `list`, `iface`, …)
+- **Built-in snippets** — 48 snippets covering namespaces, functions, classes, interfaces, suites, test blocks, control flow, objects (`new`, `del`, `dtor`), error handling, and common patterns (`field`, `cfield`, `ctor`, `arr`, `forin`, `getset`, `list`, `iface`, …)
 - **Onboarding walkthrough** — **Help → Get Started → "Get Started with Fly"** guides you through compiler setup, first program, build/run, and project management
 
 ### Testing

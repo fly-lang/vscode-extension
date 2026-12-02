@@ -304,8 +304,10 @@ unary_expr = ( "!" | "++" | "--" | "-" | "+" ) , expr ;
 (* new creates an object.
    struct: a value on the stack; class: on the heap, released only by 'delete'
    (nothing happens at scope exit or on a failure, and 'delete' does not release
-   the object's fields: its free() or its caller does). 'new unique', 'new shared'
+   the object's fields: its destructor or its caller does). 'new unique', 'new shared'
    and 'weak h' were removed in 0.16 (fly-lang/fly#321) and are compile errors.
+   A class releases what it owns in its destructor '-ClassName() { ... }' (0.16,
+   fly-lang/fly#322): no parameters, no return type, no modifier, run by delete.
    Generic instantiation: new Wrapper<int>(42) *)
 new_expr = "new"
          , type_ref

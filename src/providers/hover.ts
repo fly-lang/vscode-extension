@@ -33,7 +33,7 @@ const KEYWORD_DOCS: Record<string, HoverEntry> = {
     },
     delete: {
         detail: '(keyword) delete',
-        doc: 'Releases a class object made with plain `new`: runs its `free()` method if it has one — the one of the object\'s **actual** class, also through a base-typed variable — frees the memory and sets the variable to `null` (deleting `null` does nothing). It does not release the object\'s fields: its `free()` deletes them, or the caller does before the `delete`. Using the object afterwards is a run-time error.\n\n```fly\nNode n = new Node()\ndelete n\n```',
+        doc: 'Releases a class object made with `new`: runs the destructor `-ClassName()` of the object\'s **actual** class, also through a base-typed variable, then those of its base classes (a class with no destructor in its hierarchy has its `free()` called instead), frees the memory and sets the variable to `null` (deleting `null` does nothing). It does not release the object\'s fields: its `free()` deletes them, or the caller does before the `delete`. Using the object afterwards is a run-time error.\n\n```fly\nNode n = new Node()\ndelete n\n```',
     },
     // Declarations and modifiers
     const: {
