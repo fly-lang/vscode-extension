@@ -29,11 +29,11 @@ const KEYWORD_DOCS: Record<string, HoverEntry> = {
     // Allocation
     new: {
         detail: '(keyword) new',
-        doc: 'Creates an object. Where it lives depends on the type:\n- **struct** → a value on the stack, gone at scope exit\n- **class** → heap; released only by `delete x` — nothing happens at scope exit or on a failure, and an object never deleted is reported at the end of `main`\n\n```fly\nPoint p = new Point(1, 2)      // struct: stack\nNode  n = new Node()           // class: heap\ndelete n\n```\n\nField initializers run at creation, before any constructor. A `new` whose initializer or constructor fails releases the half-built object (its `free()` does not run) and the failure goes on to the caller.',
+        doc: 'Creates an object. Where it lives depends on the type:\n- **struct** → a value on the stack, gone at scope exit\n- **class** → heap; released only by `delete x` — nothing happens at scope exit or on a failure, and an object never deleted is reported at the end of `main`\n\n```fly\nPoint p = new Point(1, 2)      // struct: stack\nNode  n = new Node()           // class: heap\ndelete n\n```\n\nField initializers run at creation, before any constructor. A `new` whose initializer or constructor fails releases the half-built object (its destructor does not run) and the failure goes on to the caller.',
     },
     delete: {
         detail: '(keyword) delete',
-        doc: 'Releases a class object made with `new`: runs the destructor `-ClassName()` of the object\'s **actual** class, also through a base-typed variable, then those of its base classes (a class with no destructor in its hierarchy has its `free()` called instead), frees the memory and sets the variable to `null` (deleting `null` does nothing). It does not release the object\'s fields: its `free()` deletes them, or the caller does before the `delete`. Using the object afterwards is a run-time error.\n\n```fly\nNode n = new Node()\ndelete n\n```',
+        doc: 'Releases a class object made with `new`: runs the destructor `delete()` of the object\'s **actual** class, also through a base-typed variable, then those of its base classes, frees the memory and sets the variable to `null` (deleting `null` does nothing). It does not release the objects in the object\'s fields: its destructor deletes them, or the caller does before the `delete`. Using the object afterwards is a run-time error.\n\n```fly\nNode n = new Node()\ndelete n\n```',
     },
     // Declarations and modifiers
     const: {

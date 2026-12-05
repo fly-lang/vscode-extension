@@ -184,8 +184,8 @@ assign_op = "=" | "+=" | "-=" | "*=" | "/=" | "%="
 
 lvalue = identifier , { ( "." , identifier | "[" , expr , "]" ) } ;
 
-(* Releases a class object made with plain new: runs its free() if declared,
-   frees the memory and sets the variable to null. *)
+(* Releases a class object made with plain new: runs the destructors of its
+   class and of its bases, frees the memory and sets the variable to null. *)
 delete_stmt = "delete" , identifier ;
 
 (* ── Conditional ────────────────────────────────────────────────────────── *)
@@ -306,8 +306,9 @@ unary_expr = ( "!" | "++" | "--" | "-" | "+" ) , expr ;
    (nothing happens at scope exit or on a failure, and 'delete' does not release
    the object's fields: its destructor or its caller does). 'new unique', 'new shared'
    and 'weak h' were removed in 0.16 (fly-lang/fly#321) and are compile errors.
-   A class releases what it owns in its destructor '-ClassName() { ... }' (0.16,
+   A class releases what it owns in its destructor 'delete() { ... }' (0.16,
    fly-lang/fly#322): no parameters, no return type, no modifier, run by delete.
+   'free' is an ordinary method name (fly-lang/fly#325).
    Generic instantiation: new Wrapper<int>(42) *)
 new_expr = "new"
          , type_ref
