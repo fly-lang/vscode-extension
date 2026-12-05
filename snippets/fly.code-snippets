@@ -275,7 +275,7 @@
   "Delete": {
     "prefix": "del",
     "body": ["delete ${1:obj}"],
-    "description": "Release an object made with plain 'new' — runs free() if declared, then sets the variable to null"
+    "description": "Release an object made with plain 'new' — runs its destructors, then sets the variable to null"
   },
 
   "For in": {
@@ -301,7 +301,7 @@
   "Destructor": {
     "prefix": "dtor",
     "body": [
-      "-${1:Name}() {",
+      "delete() {",
       "\t$0",
       "}"
     ],
