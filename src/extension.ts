@@ -15,6 +15,7 @@ import { createStatusBar, refresh as refreshStatusBar } from './compiler/statusB
 import { flyTask, runTask } from './compiler/tasks';
 import {
     resolveFlyPath, resolveManifestDir, readManifest, isManifest, MANIFEST_GLOB,
+    compilerLibArgs, projectLibEnv,
 } from './project/finder';
 import { ManifestCompletionProvider }   from './project/completions';
 import { ManifestHoverProvider }        from './project/hover';
@@ -146,7 +147,7 @@ export function activate(context: vscode.ExtensionContext): void {
             const extra = splitArgs(flyConfig().get<string>('buildArgs', ''));
             await vscode.tasks.executeTask(flyTask(
                 'Build File', 'build', resolveFlyPath(),
-                [...singleFileArgs(filePath), ...extra], fileCwd(filePath)));
+                [...singleFileArgs(filePath), ...compilerLibArgs(), ...extra], fileCwd(filePath)));
         }),
     );
 
@@ -161,7 +162,7 @@ export function activate(context: vscode.ExtensionContext): void {
             const cwd  = fileCwd(filePath);
             const code = await runTask(flyTask(
                 'Build File', 'build', resolveFlyPath(),
-                [...singleFileArgs(filePath), '-o', exe], cwd));
+                [...singleFileArgs(filePath), ...compilerLibArgs(), '-o', exe], cwd));
             if (code !== 0) return;
 
             const args = splitArgs(flyConfig().get<string>('runArgs', ''));
@@ -215,7 +216,7 @@ export function activate(context: vscode.ExtensionContext): void {
         }
         void vscode.tasks.executeTask(flyTask(
             label, `project-${args[0]}`, resolveFlyPath(), args, projectDir,
-            { focus: opts.focus }));
+            { focus: opts.focus, env: projectLibEnv() }));
     }
 
     /** `--release` / `--profile <name>` for the selected profile; none for debug. */
@@ -360,11 +361,12 @@ export function activate(context: vscode.ExtensionContext): void {
     startLspClient();
     context.subscriptions.push(
         vscode.commands.registerCommand('fly.restartLsp', () => restartLspClient()),
-        // A new compiler (or server path) means a new server: the one running
-        // belongs to the toolchain that was selected before.
+        // A new compiler (or server path, or lib directory) means a new server:
+        // the one running belongs to the toolchain that was selected before.
         vscode.workspace.onDidChangeConfiguration(e => {
             if (e.affectsConfiguration('fly.compilerPath') ||
-                e.affectsConfiguration('fly.lspPath')) {
+                e.affectsConfiguration('fly.lspPath') ||
+                e.affectsConfiguration('fly.libPath')) {
                 void restartLspClient();
             }
             if (e.affectsConfiguration('fly.enableLsp')) {
@@ -499,7 +501,8 @@ export function activate(context: vscode.ExtensionContext): void {
     }   // end of the !lspActive fallback diagnostics
 
     // ── Debug adapter: lldb-dap bundled with the Fly toolchain ────────────
-    // The toolchain ships lldb-dap next to fly in bin/, so the adapter is
+    // The toolchain ships lldb-dap next to fly (in bin/ on Linux and macOS, in
+    // the top directory on Windows), so the adapter is
     // always the one matching the installed compiler — no third-party
     // debugger extension needed.
     context.subscriptions.push(
@@ -509,7 +512,7 @@ export function activate(context: vscode.ExtensionContext): void {
                 if (path.dirname(dap) !== '.' && !fs.existsSync(dap)) {
                     void vscode.window.showErrorMessage(
                         `Fly: lldb-dap not found at "${dap}". It ships with the Fly ` +
-                        `toolchain (bin/lldb-dap) — check fly.compilerPath, or run ` +
+                        `toolchain, next to fly — check fly.compilerPath, or run ` +
                         `"Fly: Select Compiler".`,
                     );
                     return undefined;
@@ -533,7 +536,7 @@ export function activate(context: vscode.ExtensionContext): void {
             // extension host is not blocked — and launch only on success.
             const code = await runTask(flyTask(
                 'Build File (debug)', 'build-debug', resolveFlyPath(),
-                [...singleFileArgs(filePath), ...debugArgs, '-o', exe], fileCwd(filePath)));
+                [...singleFileArgs(filePath), ...compilerLibArgs(), ...debugArgs, '-o', exe], fileCwd(filePath)));
             if (code !== 0) return;
 
             await vscode.debug.startDebugging(undefined, {

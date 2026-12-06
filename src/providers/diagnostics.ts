@@ -19,6 +19,7 @@ interface FlyJsonOutput {
 // Pure JSON-repair and file-mapping logic lives in core/diagjson
 // (unit-tested without vscode).
 import { sanitizeCompilerJson, resolveDiagFile } from '../core/diagjson';
+import { compilerLibArgs } from '../project/finder';
 
 function levelToSeverity(level: string): vscode.DiagnosticSeverity {
     switch (level) {
@@ -77,6 +78,7 @@ export class FlyDiagnosticsProvider {
             '--no-output',
             '--log-format', 'json',
             '--log-file',   tmpFile,
+            ...compilerLibArgs(),
         ];
 
         const proc = cp.spawn(compilerPath, args, { timeout: 10_000 });

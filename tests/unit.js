@@ -9,7 +9,7 @@ const path = require('path');
 
 const {
     deriveSiblingTool, singleFileArgs, exeName, profileArgs, splitArgs,
-    manifestNames, manifestProfiles,
+    manifestNames, manifestProfiles, installLibDir, fallbackLibDir,
 } = require('../out/core/toolchain');
 const { sanitizeCompilerJson, resolveDiagFile } = require('../out/core/diagjson');
 
@@ -122,6 +122,30 @@ t('profiles of a manifest: the built-ins first, then the declared ones, once eac
 });
 t('targets in both the named and the positional form', () => {
     assert.deepStrictEqual(manifestNames(MANIFEST, 'Target', 'targets'), ['lib', 'app']);
+});
+
+// ── installLibDir / fallbackLibDir ───────────────────────────────────────────
+// A Windows release has fly.exe in its top directory next to lib\; Linux and
+// macOS have fly in bin/ with lib/ beside bin/.
+const dirs = set => p => set.includes(p);
+t('lib next to fly.exe (a Windows release)', () => {
+    assert.strictEqual(installLibDir('C:\\fly\\fly.exe', dirs(['C:\\fly\\lib']), true), 'C:\\fly\\lib');
+});
+t('lib beside bin/ (Linux and macOS)', () => {
+    assert.strictEqual(installLibDir('/opt/fly/bin/fly', dirs(['/opt/fly/lib']), false), '/opt/fly/lib');
+});
+t('lib next to the program wins over lib above it', () => {
+    assert.strictEqual(installLibDir('/a/b/fly', dirs(['/a/b/lib', '/a/lib']), false), '/a/b/lib');
+});
+t('no lib, or a bare name: none', () => {
+    assert.strictEqual(installLibDir('/a/b/fly', dirs([]), false), undefined);
+    assert.strictEqual(installLibDir('fly', dirs(['lib']), false), undefined);
+});
+t('fly.libPath only when the program has no lib of its own', () => {
+    assert.strictEqual(fallbackLibDir('C:\\t\\fly.exe', ' D:\\fly\\lib ', dirs([]), true), 'D:\\fly\\lib');
+    assert.strictEqual(fallbackLibDir('C:\\t\\fly.exe', 'D:\\fly\\lib', dirs(['C:\\t\\lib']), true), undefined);
+    assert.strictEqual(fallbackLibDir('C:\\t\\fly.exe', '', dirs([]), true), undefined);
+    assert.strictEqual(fallbackLibDir('fly', '/x/lib', dirs([]), false), undefined);
 });
 
 console.log(`${n} tests passed`);
