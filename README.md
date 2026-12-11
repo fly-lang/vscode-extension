@@ -55,7 +55,7 @@ Fly's test system is intrinsic to the language — tests live inside production 
 ### Build, run & debug
 - **Build** (`Ctrl+Shift+B`) — compile the current file; errors appear in the **Problems** panel
 - **Run** (`Ctrl+F5`) — compile, then run the program in a task terminal; it is not started if the compilation fails
-- **Debug** (`F5`) — compile with `--debug-symbols` and launch under the **lldb-dap bundled with the Fly toolchain** (`bin/lldb-dap`, next to `fly`) — no third-party debugger extension needed
+- **Debug** (`F5`) — compile with `--debug-symbols` and launch under the **lldb-dap bundled with the Fly toolchain** (`lldb-dap`, next to `fly`) — no third-party debugger extension needed
 - Breakpoints in `.fly` files are respected by the debugger; source lines, parameters and local variables are in the debug information.
 - The commands start the compiler directly, with no shell in between, so they behave the same whatever the terminal shell is (PowerShell, cmd, bash, …) and whatever characters the paths contain.
 
@@ -70,7 +70,7 @@ Fly's test system is intrinsic to the language — tests live inside production 
 ## Requirements
 
 - Visual Studio Code `^1.82.0`
-- [Fly compiler](https://github.com/fly-lang/fly) (`fly` and `fly-lsp` on `PATH`, or configured via settings — a release archive ships both in the same `bin/`, together with `lldb-dap` used for debugging)
+- [Fly compiler](https://github.com/fly-lang/fly) (`fly` and `fly-lsp` on `PATH`, or configured via settings — a release archive ships both side by side, together with `lldb-dap` used for debugging: in `bin/` on Linux and macOS, in the top directory on Windows)
 
 ## Installation
 
@@ -106,6 +106,7 @@ To run in development mode, open the folder in VS Code and press **F5**. This co
 |---|---|---|
 | `fly.compilerPath` | `fly` | Path to the Fly compiler binary |
 | `fly.lspPath` | _(auto)_ | Path to `fly-lsp`; auto-discovered next to `fly.compilerPath` |
+| `fly.libPath` | _(empty)_ | The `lib` directory of a Fly installation, for a `fly` or `fly-lsp` that has none of its own; the one next to the program (`<dir>/lib`, then `<dir>/../lib`) always wins |
 | `fly.enableLsp` | `true` | Enable the language server (hover, go-to-definition, references, inlay hints, semantic tokens, workspace symbols, …) |
 | `fly.enableDiagnostics` | `true` | Run compiler on save and show inline diagnostics (only while `fly.enableLsp` is off) |
 | `fly.enableWorkspaceDiagnostics` | `true` | Scan all `.fly` files in the workspace at startup (only while `fly.enableLsp` is off) |
@@ -118,7 +119,7 @@ To run in development mode, open the folder in VS Code and press **F5**. This co
 
 Use **Fly: Select Compiler** from the Command Palette to pick the compiler interactively — the extension auto-discovers all Fly installations and updates `fly.lspPath` automatically.
 
-The status bar shows two items when a `.fly` file is active: `$(tools) fly X.Y.Z` (compiler version, click to change) and `$(check) LSP` / `$(error) LSP` (language server state, click to restart it). Changing `fly.compilerPath` or `fly.lspPath` restarts the language server by itself.
+The status bar shows two items when a `.fly` file is active: `$(tools) fly X.Y.Z` (compiler version, click to change) and `$(check) LSP` / `$(error) LSP` (language server state, click to restart it). Changing `fly.compilerPath`, `fly.lspPath` or `fly.libPath` restarts the language server by itself.
 
 ## Commands
 
@@ -192,7 +193,7 @@ The extension cannot find the `fly-lsp` binary next to the Fly compiler. Options
 
 ### Debug (`F5`) shows "lldb-dap not found"
 
-Debugging uses the `lldb-dap` binary shipped with the Fly toolchain, expected next to the `fly` binary. Check that `fly.compilerPath` points into a full toolchain installation (`bin/` containing `fly`, `fly-lsp`, `lldb-dap`), or run **Fly: Select Compiler**.
+Debugging uses the `lldb-dap` binary shipped with the Fly toolchain, expected next to the `fly` binary. Check that `fly.compilerPath` points into a full toolchain installation (`fly`, `fly-lsp` and `lldb-dap` side by side), or run **Fly: Select Compiler**.
 
 ### Diagnostics appear only for open files
 
@@ -230,9 +231,9 @@ your toolchain:
 On Windows, the same three scripts under `ci/windows/` (`stage0.ps1`,
 `stage1.ps1`, `stage2.ps1`), run with **pwsh 7**.
 
-The binaries land side by side in `build/stage2/bin/` — `fly`, `fly-lsp`,
-`fly-registry` and the debugger (`lldb`, `lldb-dap`) — which is exactly the
-layout of a release archive. So once `fly.compilerPath` points at a `fly`, the
+The binaries land side by side in `.fly/bootstrap/stage2/bin/` (`.fly\bootstrap\stage2\`
+on Windows) — `fly`, `fly-lsp`, `fly-registry` and the debugger (`lldb`,
+`lldb-dap`) — which is exactly the layout of a release archive. So once `fly.compilerPath` points at a `fly`, the
 extension finds `fly-lsp` and `lldb-dap` next to it and `fly.lspPath` can stay
 empty.
 

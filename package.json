@@ -358,6 +358,11 @@
           "default": "",
           "description": "Path to the fly-lsp binary. Leave empty to auto-discover next to fly.compilerPath."
         },
+        "fly.libPath": {
+          "type": "string",
+          "default": "",
+          "description": "The lib directory of a Fly installation (the runtime and standard library with their headers), for a fly or fly-lsp that has none of its own. A lib directory next to the program (Windows: next to fly.exe) or next to its directory (Linux and macOS: fly in bin/, lib/ beside bin/) always wins; leave empty to use only those."
+        },
         "fly.enableLsp": {
           "type": "boolean",
           "default": true,
