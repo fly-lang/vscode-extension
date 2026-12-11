@@ -13,6 +13,7 @@
     { "include": "#generic-type-params" },
     { "include": "#keywords-control" },
     { "include": "#keywords-other" },
+    { "include": "#signature-modifiers" },
     { "include": "#modifiers" },
     { "include": "#builtin-types" },
     { "include": "#constants" },
@@ -132,6 +133,15 @@
     "modifiers": {
       "name": "storage.modifier.fly",
       "match": "\\b(public|private|protected|const|static|abstract|final)\\b"
+    },
+
+    "signature-modifiers": {
+      "comment": "nofail (fly-lang/fly#317) and wipe (fly-lang/fly#429) right after a signature's ')', in either order: not reserved, ordinary names elsewhere",
+      "match": "(?<=\\))\\s*\\b(nofail|wipe)\\b(?:\\s+\\b(nofail|wipe)\\b)?",
+      "captures": {
+        "1": { "name": "storage.modifier.fly" },
+        "2": { "name": "storage.modifier.fly" }
+      }
     },
 
     "builtin-types": {
