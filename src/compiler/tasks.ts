@@ -14,14 +14,17 @@ export function flyTask(
     exe: string,
     args: string[],
     cwd: string | undefined,
-    opts: { matcher?: boolean; focus?: boolean; dedicated?: boolean } = {},
+    opts: { matcher?: boolean; focus?: boolean; dedicated?: boolean; env?: { [key: string]: string } } = {},
 ): vscode.Task {
+    const procOpts: vscode.ProcessExecutionOptions = {};
+    if (cwd) procOpts.cwd = cwd;
+    if (opts.env) procOpts.env = opts.env;     // added to the inherited environment
     const task = new vscode.Task(
         { type: 'fly', task: kind },
         vscode.TaskScope.Workspace,
         label,
         'fly',
-        new vscode.ProcessExecution(exe, args, cwd ? { cwd } : undefined),
+        new vscode.ProcessExecution(exe, args, procOpts),
         opts.matcher === false ? [] : '$fly',
     );
     task.presentationOptions = {

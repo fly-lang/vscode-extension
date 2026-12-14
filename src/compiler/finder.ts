@@ -46,13 +46,16 @@ function candidatePaths(): string[] {
         if (dir) candidates.push(path.join(dir, exe));
     }
 
-    // Common install prefixes
+    // Common install prefixes. A Windows release keeps fly.exe in its top
+    // directory (~\fly as the install page unpacks it); Linux and macOS in bin/.
     const prefixes = [
         '/usr/local/bin',
         '/usr/bin',
         '/opt/homebrew/bin',
         path.join(os.homedir(), '.fly', 'bin'),
         path.join(os.homedir(), 'fly',  'bin'),
+        path.join(os.homedir(), '.fly'),
+        path.join(os.homedir(), 'fly'),
     ];
     for (const p of prefixes) candidates.push(path.join(p, exe));
 

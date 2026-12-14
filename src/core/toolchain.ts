@@ -24,6 +24,46 @@ export function deriveSiblingTool(
 }
 
 /**
+ * The lib/ of the Fly installation a program (fly, fly-lsp) belongs to, as
+ * the program itself looks for it: next to the program (a Windows release,
+ * where fly.exe sits in the top directory), then next to the program's
+ * directory (Linux and macOS: fly in bin/, lib/ beside bin/). Undefined when
+ * neither exists, or for a bare name, which resolves through PATH.
+ */
+export function installLibDir(
+    programPath: string,
+    isDir: (p: string) => boolean,
+    isWindows: boolean = os.platform() === 'win32',
+): string | undefined {
+    const p   = isWindows ? path.win32 : path.posix;
+    const dir = p.dirname(programPath);
+    if (dir === '.') return undefined;
+    for (const cand of [p.join(dir, 'lib'), p.join(p.dirname(dir), 'lib')]) {
+        if (isDir(cand)) return cand;
+    }
+    return undefined;
+}
+
+/**
+ * The `fly.libPath` setting, when the program it is for has no lib/ of its
+ * own (installLibDir): the program's own lib/ always wins. Undefined when the
+ * setting is empty, the program has its lib/, or the program is a bare name
+ * (whatever PATH finds is an installation with its lib/).
+ */
+export function fallbackLibDir(
+    programPath: string,
+    libPath: string,
+    isDir: (p: string) => boolean,
+    isWindows: boolean = os.platform() === 'win32',
+): string | undefined {
+    const lib = libPath.trim();
+    if (lib === '') return undefined;
+    const p = isWindows ? path.win32 : path.posix;
+    if (p.dirname(programPath) === '.') return undefined;
+    return installLibDir(programPath, isDir, isWindows) === undefined ? lib : undefined;
+}
+
+/**
  * The driver takes no positional file arguments: it compiles a source
  * directory. A single file builds via --entry <file> (discovery is skipped)
  * with its directory as the import root.

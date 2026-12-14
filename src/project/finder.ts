@@ -2,6 +2,7 @@ import * as fs     from 'fs';
 import * as os     from 'os';
 import * as path   from 'path';
 import * as vscode from 'vscode';
+import { fallbackLibDir } from '../core/toolchain';
 
 /**
  * The manifest file names the driver accepts, in the order it tries them
@@ -28,6 +29,44 @@ export function resolveFlyPath(): string {
     const explicit = cfg.get<string>('compilerPath', '').trim();
     if (explicit) return explicit;
     return os.platform() === 'win32' ? 'fly.exe' : 'fly';
+}
+
+/** True when `p` is an existing directory. */
+export function isDirectory(p: string): boolean {
+    try {
+        return fs.statSync(p).isDirectory();
+    } catch {
+        return false;
+    }
+}
+
+/**
+ * The lib/ to hand to `program` (fly or fly-lsp): `fly.libPath`, only when the
+ * program has no lib/ of its own (`<dir>/lib`, then `<dir>/../lib`).
+ */
+export function libDirFor(program: string): string | undefined {
+    const libPath = vscode.workspace.getConfiguration('fly').get<string>('libPath', '');
+    return fallbackLibDir(program, libPath, isDirectory);
+}
+
+/**
+ * Arguments that give a direct compile (`fly --entry …`) the lib/ of
+ * `fly.libPath`: `--runtime-lib-dir`, which fly also reads the std headers
+ * from when it has no lib/ of its own. Empty when fly has its own.
+ */
+export function compilerLibArgs(): string[] {
+    const lib = libDirFor(resolveFlyPath());
+    return lib === undefined ? [] : ['--runtime-lib-dir', lib];
+}
+
+/**
+ * The environment of a project command (`fly build`, `run`, `test`): `fly
+ * build` hands `FLYLANG_LIB` to every compile it runs as `--runtime-lib-dir`.
+ * Undefined when fly has its own lib/.
+ */
+export function projectLibEnv(): { [key: string]: string } | undefined {
+    const lib = libDirFor(resolveFlyPath());
+    return lib === undefined ? undefined : { FLYLANG_LIB: lib };
 }
 
 /**

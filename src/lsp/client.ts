@@ -2,6 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import * as vscode from 'vscode';
 import { deriveLspPath } from '../compiler/finder';
+import { libDirFor } from '../project/finder';
 // Type-only import: erased at compile time, generates NO runtime require().
 // The actual module is loaded lazily inside startLspClient() so a missing
 // vscode-languageclient package never prevents the rest of the extension
@@ -68,9 +69,12 @@ export function startLspClient(): void {
         return;
     }
 
+    // fly.libPath reaches the server only when it has no lib/ of its own.
+    const lib  = libDirFor(serverPath);
+    const args = lib === undefined ? [] : ['--lib-dir', lib];
     const serverOptions: ServerOptions = {
-        run:   { command: serverPath, transport: TransportKind.stdio },
-        debug: { command: serverPath, transport: TransportKind.stdio },
+        run:   { command: serverPath, args, transport: TransportKind.stdio },
+        debug: { command: serverPath, args, transport: TransportKind.stdio },
     };
 
     const clientOptions: LanguageClientOptions = {
