@@ -60,7 +60,7 @@
           {
             "id": "project",
             "title": "Manage your project",
-            "description": "Run **Fly: Init Project** to scaffold a `Manifest.fly`, then use **Fly: Build Project**, **Fly: Run Project** and **Fly: Add Dependency**.",
+            "description": "Run **Fly: Init Project** to scaffold a `Manifest.fly`, then use **Fly: Build Project** and **Fly: Run Project**. To add a dependency, write it in `Manifest.fly` and run **Fly: Lock (Update Lock.fly)**.",
             "media": { "markdown": "media/first-file.md" },
             "completionEvents": ["onCommand:fly.pkgInit", "onCommand:fly.pkgBuild"]
           }
@@ -143,18 +143,6 @@
       {
         "command": "fly.pkgTest",
         "title": "Fly: Test Project",
-        "category": "Fly"
-      },
-      {
-        "command": "fly.pkgAdd",
-        "title": "Fly: Add Dependency",
-        "description": "Add a git dependency to Manifest.fly and re-lock",
-        "category": "Fly"
-      },
-      {
-        "command": "fly.pkgRemove",
-        "title": "Fly: Remove Dependency",
-        "description": "Drop a dependency from Manifest.fly and re-lock",
         "category": "Fly"
       },
       {

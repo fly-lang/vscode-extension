@@ -266,13 +266,6 @@ export function activate(context: vscode.ExtensionContext): void {
                 'Init Project', 'project-init', resolveFlyPath(),
                 ['init', '--name', name, '--version', version], root));
         }),
-        vscode.commands.registerCommand('fly.pkgRemove', async () => {
-            const name = await vscode.window.showInputBox({
-                prompt: 'Dependency to remove', validateInput: DEP_NAME,
-            });
-            if (!name) return;
-            runFly('Remove Dependency', ['remove', name]);
-        }),
         vscode.commands.registerCommand('fly.pkgWhy', async () => {
             const name = await vscode.window.showInputBox({
                 prompt: 'Explain why this package is in the dependency graph',
@@ -308,48 +301,9 @@ export function activate(context: vscode.ExtensionContext): void {
             await flyConfig().update('projectProfile', value, vscode.ConfigurationTarget.Workspace);
             vscode.window.showInformationMessage(`Fly profile set to "${picked.label}".`);
         }),
-        // Used by the CodeLens actions in Manifest.fly (Why / Remove dependency).
+        // Used by the CodeLens actions in Manifest.fly (Why).
         vscode.commands.registerCommand('fly.pkgRunCmd',
             (args: string[]) => runFly(`fly ${args[0]}`, args)),
-        // `fly add` writes a GIT dependency: it requires exactly one of
-        // --tag/--branch/--rev and takes no version, so a registry dependency is
-        // added by editing `dependencies` in the manifest directly.
-        vscode.commands.registerCommand('fly.pkgAdd',  async () => {
-            const name = await vscode.window.showInputBox({
-                prompt: 'Dependency name (e.g. my-lib)', validateInput: DEP_NAME,
-            });
-            if (!name) return;
-
-            const gitUrl = await vscode.window.showInputBox({
-                prompt: 'Git repository URL (e.g. https://github.com/user/repo.git)',
-                validateInput: v => v.startsWith('http') || v.startsWith('git@') ? undefined : 'Enter a valid git URL',
-            });
-            if (!gitUrl) return;
-
-            const refType = await vscode.window.showQuickPick(
-                ['tag', 'branch', 'rev'],
-                { placeHolder: 'Reference type' },
-            );
-            if (!refType) return;
-
-            const refLabel = refType === 'tag' ? 'Tag (e.g. v1.0.0)' :
-                             refType === 'branch' ? 'Branch name (e.g. main)' :
-                             'Commit hash (40 characters)';
-            const refValue = await vscode.window.showInputBox({ prompt: refLabel });
-            if (!refValue) return;
-
-            const kind = await vscode.window.showQuickPick(
-                [
-                    { label: 'dependency',     description: 'runtime dependency' },
-                    { label: 'dev-dependency', description: 'development and testing only' },
-                ],
-                { placeHolder: 'Dependency kind' },
-            );
-            if (!kind) return;
-
-            runFly('Add Dependency', ['add', name, '--git', gitUrl, `--${refType}`, refValue,
-                    ...(kind.label === 'dev-dependency' ? ['--dev'] : [])]);
-        }),
     );
 
     // ── Status bar (shows active fly version, click to change) ────────────
