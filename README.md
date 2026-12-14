@@ -148,8 +148,6 @@ walking up from the active file.
 | **Fly: Build Project** | `Ctrl+Shift+B` | Run `fly build`. Errors appear in the **Problems** panel. Only changed targets are recompiled. |
 | **Fly: Run Project** | — | Run `fly run`. |
 | **Fly: Test Project** | — | Run `fly test` — builds and runs the project's `*Suite.fly` files. |
-| **Fly: Add Dependency** | — | Interactive: package name, git URL, ref type (`tag` / `branch` / `rev`), and whether it is a dev-dependency; then `fly add`, which also re-locks. |
-| **Fly: Remove Dependency** | — | Run `fly remove <name>` and re-lock. |
 | **Fly: Why Is This Dependency Here?** | — | Run `fly why <name>` to explain a package's presence in the graph. |
 | **Fly: Select Profile** | — | Choose `debug`, `release` or a profile declared in the manifest for the commands above. |
 | **Fly: Clean Project** | — | Run `fly clean` for the active profile. |
@@ -157,12 +155,12 @@ walking up from the active file.
 
 The **Run** `$(run-above)` and **Build** `$(play)` buttons appear in the editor title bar when `Manifest.fly` is open.
 
-Each dependency in the manifest also carries **Why** and **Remove** CodeLens actions, and the `dependencies` declaration carries **Add Dependency**.
+Each dependency in the manifest also carries a **Why** CodeLens action.
 
-> `fly add` writes a **git** dependency: the driver requires exactly one of
-> `--tag` / `--branch` / `--rev` and takes no version, so registry dependencies
-> are added by editing `dependencies` in the manifest (completions offer the
-> shape) and running **Fly: Lock**.
+To add or remove a dependency, edit `dependencies` (or `devDependencies`) in
+`Manifest.fly` by hand (completions offer the shape), then run
+**Fly: Lock (Update Lock.fly)**. No command of the extension
+changes an existing `Manifest.fly`.
 
 ## Keyboard Shortcuts
 

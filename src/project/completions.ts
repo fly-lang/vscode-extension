@@ -57,9 +57,9 @@ function makeFields(flyVer: string): vscode.CompletionItem[] {
         + '`strip`, `warningsAsErrors`, `debugPrefixMap`. A field left out keeps the '
         + 'built-in default of that profile.'),
     field('dependencies', 'Dependency[] dependencies = { new Dependency("${1:name}", "${2:^1.0.0}") }',
-          'Runtime dependencies. Prefer `fly add`, which also re-locks.'),
+          'Runtime dependencies. Written by hand; run `fly lock` after a change.'),
     field('devDependencies', 'Dependency[] devDependencies = { new Dependency("${1:name}", "${2:^1.0.0}") }',
-          'Development-only dependencies (`fly add --dev`).'),
+          'Development-only dependencies. Written by hand; run `fly lock` after a change.'),
     ];
 }
 

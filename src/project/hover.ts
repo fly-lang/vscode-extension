@@ -178,13 +178,13 @@ const FIELDS: Record<string, FieldDoc> = {
               + '    new Dependency("util", "", "", "https://github.com/acme/util", "v1.0"),  // git tag\n'
               + '    new Dependency("core", "", "", "", "", "", "", "../libs/core")     // path\n'
               + '}\n```\n\n'
-              + 'Edit with `fly add` / `fly remove`, then `fly lock` rewrites `Lock.fly`.',
+              + 'Write the dependencies here by hand, then run `fly lock` to update `Lock.fly`.',
     },
     devDependencies: {
         detail: 'Dependency[] devDependencies',
         doc:    'Same shape as `dependencies`, but not propagated to packages that depend '
-              + 'on yours — available only for local development and testing '
-              + '(`fly add --dev`).',
+              + 'on yours — available only for local development and testing. '
+              + 'Run `fly lock` after a change.',
     },
     profiles: {
         detail: 'Profile[] profiles',
