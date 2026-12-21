@@ -6,6 +6,7 @@ import * as path from 'path';
 
 interface FlyDiagnosticEntry {
     level: string;
+    code?: string;      // the diagnostic's name, from Fly 0.24 (e.g. "unused-variable")
     file: string;
     line: number;
     column: number;
@@ -23,7 +24,8 @@ import { sanitizeCompilerJson, resolveDiagFile } from '../core/diagjson';
 function levelToSeverity(level: string): vscode.DiagnosticSeverity {
     switch (level) {
         case 'error':
-        case 'fatal error': return vscode.DiagnosticSeverity.Error;
+        case 'fatal error':
+        case 'internal error': return vscode.DiagnosticSeverity.Error;
         case 'warning':     return vscode.DiagnosticSeverity.Warning;
         case 'note':
         case 'remark':      return vscode.DiagnosticSeverity.Information;
@@ -98,6 +100,7 @@ export class FlyDiagnosticsProvider {
                     const range = new vscode.Range(line, col, line, col + 1);
                     const diag = new vscode.Diagnostic(range, d.message, severity);
                     diag.source = 'fly';
+                    if (d.code) diag.code = d.code;
 
                     const key = resolveDiagFile(d.file, filePath, fs.existsSync);
                     if (!byFile.has(key)) byFile.set(key, []);
