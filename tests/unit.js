@@ -124,4 +124,41 @@ t('targets in both the named and the positional form', () => {
     assert.deepStrictEqual(manifestNames(MANIFEST, 'Target', 'targets'), ['lib', 'app']);
 });
 
+// ── the $fly problem matcher (package.json) ─────────────────────────────────
+// VS Code runs the pattern as a JavaScript RegExp: the same one runs here.
+const matcher = require('../package.json').contributes.problemMatchers
+    .find(m => m.name === 'fly').pattern;
+function match(line) {
+    const m = new RegExp(matcher.regexp).exec(line);
+    return m && {
+        file: m[matcher.file], line: m[matcher.line], column: m[matcher.column],
+        severity: m[matcher.severity], code: m[matcher.code], message: m[matcher.message],
+    };
+}
+t('matcher: the form level[name] of Fly 0.24', () => {
+    assert.deepStrictEqual(match('src/main.fly:3:9: error[undefined-name]: no variable named \'y\''), {
+        file: 'src/main.fly', line: '3', column: '9', severity: 'error',
+        code: 'undefined-name', message: "no variable named 'y'",
+    });
+    assert.deepStrictEqual(match('C:\\p\\a.fly:1:2: warning[unused-variable]: x is never used'), {
+        file: 'C:\\p\\a.fly', line: '1', column: '2', severity: 'warning',
+        code: 'unused-variable', message: 'x is never used',
+    });
+    const internal = match('a.fly:4:1: internal error[codegen-unknown-type]: no type for t');
+    assert.strictEqual(internal.severity, 'error');
+    assert.strictEqual(internal.code, 'codegen-unknown-type');
+    assert.strictEqual(match('a.fly:4:1: note[declared-here]: x is declared here').severity, 'note');
+});
+t('matcher: the form of Fly up to 0.23, with no name', () => {
+    const m = match('a.fly:2:5: error: expected an expression');
+    assert.strictEqual(m.severity, 'error');
+    assert.strictEqual(m.code, undefined);
+    assert.strictEqual(m.message, 'expected an expression');
+    assert.strictEqual(match('a.fly:2:5: fatal error: stack overflow').severity, 'error');
+});
+t('matcher: the source line and the caret are not diagnostics', () => {
+    assert.strictEqual(match('    int x = y'), null);
+    assert.strictEqual(match('            ^'), null);
+});
+
 console.log(`${n} tests passed`);
